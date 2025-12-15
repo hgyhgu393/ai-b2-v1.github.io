@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ดูทีวีออนไลน์</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<style>
+  body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center text-white p-4">
+
+<h1 class="text-3xl font-bold mb-6 text-center">ดูทีวีออนไลน์</h1>
+
+<div class="w-full max-w-xl bg-black bg-opacity-60 rounded-xl shadow-lg p-4">
+  <!-- วิดีโอผู้เล่น -->
+  <video id="tvPlayer" class="w-full rounded-lg mb-4" controls autoplay></video>
+
+  <!-- ปุ่มเลือกช่อง -->
+  <div class="flex flex-wrap gap-2 justify-center">
+    <!-- ใส่ลิงก์สตรีมสดตรง data-url -->
+    <button class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-500 transition"
+            data-url="file:///android_asset/guide/video.html?lang=th">
+      ช่อง 1
+    </button>
+
+    <button class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-500 transition"
+            data-url="https://example.com/stream2.m3u8">
+      ช่อง 2
+    </button>
+
+    <button class="px-4 py-2 bg-purple-600 rounded-lg hover:bg-purple-500 transition"
+            data-url="https://example.com/stream3.m3u8">
+      ช่อง 3
+    </button>
+  </div>
+</div>
+
+<script>
+const video = document.getElementById('tvPlayer');
+const buttons = document.querySelectorAll('button');
+
+// ฟังก์ชันเล่นสตรีม
+function playStream(url){
+  if(Hls.isSupported()){
+    const hls = new Hls();
+    hls.loadSource(url);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){
+    video.src = url;
+    video.play();
+  }
+}
+
+// กดปุ่มเพื่อเปลี่ยนช่อง
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const url = btn.getAttribute('data-url'); // <-- ใส่ลิงก์สตรีมตรงนี้
+    playStream(url);
+  });
+});
+
+// เล่นช่องแรกอัตโนมัติ
+playStream(buttons[0].getAttribute('data-url'));
+</script>
+
+</body>
+</html>
